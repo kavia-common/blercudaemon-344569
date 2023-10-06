@@ -639,12 +639,12 @@ void BleRcuDeviceBluez::onEnteredResolvingServicesState()
 
 	} else {
 
-		qInfo() << "services not resolved yet, starting 5 second recovery timer...";
+		qInfo() << "services not resolved yet, starting 10 second recovery timer...";
 		// services haven't been resolved so start a timer to check that the
 		// services are resolved within 30 seconds, if they aren't then
 		// something has gone wrong and we should try a manual re-connect
 		if (m_recoveryAttempts < m_maxRecoveryAttempts)
-			m_stateMachine.postDelayedEvent(ServicesResolveTimeoutEvent, 5000);
+			m_stateMachine.postDelayedEvent(ServicesResolveTimeoutEvent, 10000);
 
 	}
 }
