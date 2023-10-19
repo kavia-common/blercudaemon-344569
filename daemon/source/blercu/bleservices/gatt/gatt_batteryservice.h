@@ -78,6 +78,7 @@ private slots:
 	void onBatteryLevelChanged(const QByteArray &newValue);
 
 	void onLogTimerTimeout();
+	void onRereadBatteryLevelTimeout();
 
 private:
 	void requestStartNotify();
@@ -91,6 +92,7 @@ private:
 	int m_batteryLevel;
 	int m_lastLoggedLevel;
 
+	QTimer m_rereadBatteryLevelTimer;
 	QTimer m_logTimer;
 
 private:

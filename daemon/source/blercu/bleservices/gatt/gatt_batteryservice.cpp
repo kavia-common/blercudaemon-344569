@@ -46,6 +46,14 @@ GattBatteryService::GattBatteryService()
 	QObject::connect(&m_logTimer, &QTimer::timeout,
 	                 this, &GattBatteryService::onLogTimerTimeout);
 
+	// The remote will reject a battery level read request if its busy doing 
+	// power intensive operations like IR or voice.  So this sets up a timer
+	// to re-read the battery level later if a failure is received.
+	m_rereadBatteryLevelTimer.setSingleShot(true);
+	m_rereadBatteryLevelTimer.setInterval(60 * 1000);
+	QObject::connect(&m_rereadBatteryLevelTimer, &QTimer::timeout,
+	                 this, &GattBatteryService::onRereadBatteryLevelTimeout);
+
 	// create the basic statemachine
 	init();
 }
@@ -177,6 +185,7 @@ bool GattBatteryService::start(const QSharedPointer<const BleGattService> &gattS
 void GattBatteryService::stop()
 {
 	m_logTimer.stop();
+	m_rereadBatteryLevelTimer.stop();
 	m_stateMachine.postEvent(StopServiceRequestEvent);
 }
 
@@ -272,6 +281,9 @@ void GattBatteryService::requestBatteryLevel()
 			qError() << "failed to get battery level due to"
 			         << errorName << errorMessage;
 
+			qInfo() << "start timer to reread the battery level later";
+			m_rereadBatteryLevelTimer.start();
+
 			// even though an error occured signal that we are now ready
 			m_stateMachine.postEvent(ServiceReadyEvent);
 		};
@@ -320,6 +332,7 @@ void GattBatteryService::onBatteryLevelChanged(const QByteArray &newValue)
 		       newValue.length());
 		return;
 	}
+	m_rereadBatteryLevelTimer.stop();
 
 	qInfo() << "battery level changed to" << static_cast<quint8>(newValue.at(0));
 
@@ -350,6 +363,20 @@ void GattBatteryService::onLogTimerTimeout()
 	if ((m_batteryLevel > 0) && (m_batteryLevel != m_lastLoggedLevel)) {
 		m_lastLoggedLevel = m_batteryLevel;
 		qProdLog("RCU battery level %d%%", m_batteryLevel);
+	}
+}
+
+// -----------------------------------------------------------------------------
+/*!
+	\internal
+
+	Called when the timer used to reread the battery level expires.
+
+ */
+void GattBatteryService::onRereadBatteryLevelTimeout()
+{
+	if (m_stateMachine.state() == RunningState) {
+		requestBatteryLevel();
 	}
 }
 
