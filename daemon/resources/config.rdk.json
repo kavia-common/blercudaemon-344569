@@ -222,8 +222,49 @@
 					"remoteControl"
 				]
 			}
+		},
+		{
+			"name": "PR3",
+			"oui": "FF:FF:FF",
+			"pairingNameFormat": "U%03hhu-PR3 EntOS RCU",
+			"scanNameFormat": "U-PR3 EntOS RCU",
+			"connectNameFormat": "[UP]-PR3 EntOS RCU",
+			"filterBytes": [ 22 ],
+			"standbyMode": "C",
+			"services": {
+				"type": "gatt",
+				"supported": [
+					"audio",
+					"battery",
+					"deviceInfo",
+					"findMe",
+					"infrared",
+					"upgrade",
+					"remoteControl"
+				]
+			}
+		},
+		{
+			"name": "PR4",
+			"oui": "FF:FF:FF",
+			"pairingNameFormat": "U%03hhu-PR4 EntOS RCU",
+			"scanNameFormat": "U-PR4 EntOS RCU",
+			"connectNameFormat": "[UP]-PR4 EntOS RCU",
+			"filterBytes": [ 22 ],
+			"standbyMode": "C",
+			"services": {
+				"type": "gatt",
+				"supported": [
+					"audio",
+					"battery",
+					"deviceInfo",
+					"findMe",
+					"infrared",
+					"upgrade",
+					"remoteControl"
+				]
+			}
 		}
-
 	]
 
 }
